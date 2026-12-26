@@ -98,7 +98,7 @@ h1{margin:2px 0 0;font:700 clamp(30px,8.4vw,46px)/1.05 "Dancing Script",cursive;
 @keyframes swg{50%{transform:rotate(5deg)}}
 #clouds>g{animation:cl var(--t,60s) ease-in-out infinite alternate}
 @keyframes cl{from{transform:translateX(-70px)}to{transform:translateX(70px)}}
-.smk{animation:smk 5s ease-out infinite;animation-delay:var(--d)}
+.smk{transform-box:fill-box;transform-origin:50% 50%;animation:smk 5s ease-out infinite;animation-delay:var(--d)}
 @keyframes smk{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:.5}100%{transform:translate(14px,-46px) scale(1.7);opacity:0}}
 .win{animation:fl 3.2s ease-in-out infinite}@keyframes fl{50%{opacity:.78}}
 @media (prefers-reduced-motion:reduce){#santa{display:none}}
@@ -419,10 +419,12 @@ function life(x0,x1,hw,sc,rn,H,CABS){
   case"fox":case"deer":case"hare":cnt[kind]++;return gp(x,y,k*(kind==="deer"?.58:kind==="fox"?1.05:1.05),E[kind](),face(x),kind);
   case"fence":return gp(x,y,k,E.fence(3+Math.floor(rn()*2),rn()<.7));
   default:return gp(x,y,k,E[kind](),1,{spruce:"tree",fir:"tree",birch:"birch",bush:"bush",snowman:"snow"}[kind]||"")}};
- const PAT=["fox","bush","reeds","deer","rock","hare","thorn","lamp","snowman","fence","bush","hare","deer","thorn","rock","fox","reeds","lamp","fence","snowman"];
+ const PAT=["fox","bush","reeds","deer","rock","hare","thorn","lamp","snowman","rock","bush","hare","deer","thorn","rock","fox","reeds","lamp","hare","snowman"];
  const NR=innerWidth<700&&innerHeight>innerWidth,N1=Math.max(7,Math.round((x1-x0)/(NR?30:52))),span=x1-x0-90;
  for(let i=0;i<N1;i++){const x=x0+45+(i+.5)*span/N1+(rn()-.5)*10,kind=PAT[i%PAT.length];let y=near(x,650+rn()*(NR?16:5));
   if(!ok(x,y))continue;if(NR&&kind==='snowman'&&cnt.sm++>=1)continue;add(y,mk(kind,x,y,kind==="lamp"||kind==="snowman"?.78:kind==="fence"?.8:.82+rn()*.12))}
+ /* barandilla en la orilla, a ambos lados del puente */
+ [-1,1].forEach(s=>{for(let j=0;j<3;j++){const x=bx+s*(54+j*22),y=yr(x)+wr(x)+8;add(y,gp(x,y,.8,E.fence(2,false)))}});
  /* farolas junto al puente */
  [-1,1].forEach(s=>{const x=bx+s*34,y=near(x,658);if(y>=yr(x)+wr(x)+4)add(y,gp(x,y,.7,E.lamp()))});
  /* orilla lejana: árboles */
@@ -434,7 +436,7 @@ function life(x0,x1,hw,sc,rn,H,CABS){
   add(y,gp(x,y,k,s,1,ak))}
  /* cabañas: valla y arbusto */
  CABS.forEach(([cx,k])=>{let y=0;for(let d=-44;d<=44;d+=6)y=Math.max(y,H(cx+d*k,596,16,.016,1));y+=7;const s=cx<200?1:-1;
-  if(y<yr(cx+s*50)-wr(cx)-9){add(y+1,gp(cx+s*58*k,y+1,.8,E.fence(2,false)));add(y+3,gp(cx-s*54*k,y+3,.7,E.bush()))}});
+  if(y<yr(cx+s*50)-wr(cx)-9){add(y+3,gp(cx-s*54*k,y+3,.7,E.bush()))}});
  $("#life").innerHTML=it.sort((a,b)=>a[0]-b[0]).map(a=>a[1]).join("");
  /* laderas laterales (solo pantallas anchas) */
  const NAR=innerWidth<700&&innerHeight>innerWidth,px=NAR?-14:Math.min(280,(innerWidth-36)/2)/sc+26,fest=[346,302,128];
@@ -444,7 +446,7 @@ function life(x0,x1,hw,sc,rn,H,CABS){
    if(L===2&&fest.some(f=>Math.abs(f-x)<48))continue;
    let y=cr(x)+d0+rn()*(NAR?dd*1.8:dd);const lim=nx?nx(x)-3:788;if(y>lim)y=lim;if(y<cr(x)+8)continue;
    const r=rn(),k=(k0+rn()*(k1-k0))*(NAR?.85:1);let kind;
-   if(r<.22)kind="spruce";else if(r<.42)kind="fir";else if(r<.47)kind="birch";else if(r<.62)kind="tree";else if(r<.7)kind="bush";else if(r<.76)kind="thorn";else if(r<.81)kind="rock";else if(r<.85)kind="snowman";else if(r<.89)kind="lamp";else if(r<.93)kind="fence";else kind=["deer","fox","hare"][Math.floor(rn()*3)];
+   if(r<.22)kind="spruce";else if(r<.42)kind="fir";else if(r<.47)kind="birch";else if(r<.62)kind="tree";else if(r<.7)kind="bush";else if(r<.76)kind="thorn";else if(r<.81)kind="rock";else if(r<.85)kind="snowman";else if(r<.89)kind="lamp";else if(r<.93)kind="bush";else kind=["deer","fox","hare"][Math.floor(rn()*3)];
    if(NAR)kind=["hare","tree","deer","bush","snowman","fox","spruce","birch","tree","hare","fir","deer","bush","fox"][Math.floor(rn()*14)];if(NAR&&kind==="snowman"&&cnt.sm++>=1)kind="hare";if(cnt[kind]>=(NAR?6:2))kind="bush";
    if(kind==="tree")out.push([y,tree(x,y-83*k*.5,k*.5)]);else out.push([y,mk(kind,x,y,kind==="deer"?k*.9:kind==="birch"?Math.min(k,1.1):k)])}});
   $("#life"+L).innerHTML=out.sort((a,b)=>a[0]-b[0]).map(a=>a[1]).join("")})
