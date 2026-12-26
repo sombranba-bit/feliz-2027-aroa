@@ -409,7 +409,7 @@ function life(x0,x1,hw,sc,rn,H,CABS){
  for(let x=x0+20;x<x1;x+=60+rn()*70){const y=yr(x)+(rn()-.5)*wr(x);rv+=`<path class="tw" style="--d:${(rn()*2).toFixed(1)}s" d="M${n1(x)} ${n1(y-3)}L${n1(x+.8)} ${n1(y-.8)}L${n1(x+3)} ${n1(y)}L${n1(x+.8)} ${n1(y+.8)}L${n1(x)} ${n1(y+3)}L${n1(x-.8)} ${n1(y+.8)}L${n1(x-3)} ${n1(y)}L${n1(x-.8)} ${n1(y-.8)}Z" fill="#fff"/>`}
  $("#river").innerHTML=rv;
  /* objetos ordenados por profundidad */
- const it=[],add=(y,s)=>it.push([y,s]),cnt={deer:0,fox:0,hare:0};
+ const it=[],add=(y,s)=>it.push([y,s]),cnt={deer:0,fox:0,hare:0,sm:0};
  const pxd=Math.min(280,(innerWidth-36)/2)/sc+26,bx=hw>=pxd+80?200-pxd-46:150,by=yr(bx)+3;
  add(by+12,gp(bx,by-1,1.12,E.bridge()));
  const near=(x,y)=>{y=Math.max(y,yr(x)+wr(x)+5.2);return Math.min(y,c2(x)-1.5)};
@@ -420,9 +420,9 @@ function life(x0,x1,hw,sc,rn,H,CABS){
   case"fence":return gp(x,y,k,E.fence(3+Math.floor(rn()*2),rn()<.7));
   default:return gp(x,y,k,E[kind](),1,{spruce:"tree",fir:"tree",birch:"birch",bush:"bush",snowman:"snow"}[kind]||"")}};
  const PAT=["fox","bush","reeds","deer","rock","hare","thorn","lamp","snowman","fence","bush","hare","deer","thorn","rock","fox","reeds","lamp","fence","snowman"];
- const N1=Math.max(7,Math.round((x1-x0)/52)),span=x1-x0-90;
- for(let i=0;i<N1;i++){const x=x0+45+(i+.5)*span/N1+(rn()-.5)*10,kind=PAT[i%PAT.length];let y=near(x,650+rn()*5);
-  if(!ok(x,y))continue;add(y,mk(kind,x,y,kind==="lamp"||kind==="snowman"?.78:kind==="fence"?.8:.82+rn()*.12))}
+ const NR=innerWidth<700&&innerHeight>innerWidth,N1=Math.max(7,Math.round((x1-x0)/(NR?30:52))),span=x1-x0-90;
+ for(let i=0;i<N1;i++){const x=x0+45+(i+.5)*span/N1+(rn()-.5)*10,kind=PAT[i%PAT.length];let y=near(x,650+rn()*(NR?16:5));
+  if(!ok(x,y))continue;if(NR&&kind==='snowman'&&cnt.sm++>=1)continue;add(y,mk(kind,x,y,kind==="lamp"||kind==="snowman"?.78:kind==="fence"?.8:.82+rn()*.12))}
  /* farolas junto al puente */
  [-1,1].forEach(s=>{const x=bx+s*34,y=near(x,658);if(y>=yr(x)+wr(x)+4)add(y,gp(x,y,.7,E.lamp()))});
  /* orilla lejana: árboles */
@@ -440,12 +440,12 @@ function life(x0,x1,hw,sc,rn,H,CABS){
  const NAR=innerWidth<700&&innerHeight>innerWidth,px=NAR?-14:Math.min(280,(innerWidth-36)/2)/sc+26,fest=[346,302,128];
  [[2,c2,c3,[.95,1.25],12,16],[3,c3,null,[1.3,1.75],14,24]].forEach(([L,cr,nx,[k0,k1],d0,dd])=>{
   const out=[];
-  [-1,1].forEach(side=>{for(let x=200+side*(px+14+rn()*24);Math.abs(x-200)<hw+24;x+=side*(NAR?66+rn()*46:66+rn()*66)){
+  [-1,1].forEach(side=>{for(let x=200+side*(px+14+rn()*24);Math.abs(x-200)<hw+24;x+=side*(NAR?(L===2?34+rn()*26:44+rn()*30):66+rn()*66)){
    if(L===2&&fest.some(f=>Math.abs(f-x)<48))continue;
-   let y=cr(x)+d0+rn()*dd;const lim=nx?nx(x)-3:788;if(y>lim)y=lim;if(y<cr(x)+8)continue;
+   let y=cr(x)+d0+rn()*(NAR?dd*1.8:dd);const lim=nx?nx(x)-3:788;if(y>lim)y=lim;if(y<cr(x)+8)continue;
    const r=rn(),k=(k0+rn()*(k1-k0))*(NAR?.85:1);let kind;
    if(r<.22)kind="spruce";else if(r<.42)kind="fir";else if(r<.47)kind="birch";else if(r<.62)kind="tree";else if(r<.7)kind="bush";else if(r<.76)kind="thorn";else if(r<.81)kind="rock";else if(r<.85)kind="snowman";else if(r<.89)kind="lamp";else if(r<.93)kind="fence";else kind=["deer","fox","hare"][Math.floor(rn()*3)];
-   if(NAR)kind=["hare","tree","deer","bush","snowman","fox","spruce","birch","tree","hare","fir","deer","bush","fox"][Math.floor(rn()*14)];if(cnt[kind]>=(NAR?3:2))kind="bush";
+   if(NAR)kind=["hare","tree","deer","bush","snowman","fox","spruce","birch","tree","hare","fir","deer","bush","fox"][Math.floor(rn()*14)];if(NAR&&kind==="snowman"&&cnt.sm++>=1)kind="hare";if(cnt[kind]>=(NAR?6:2))kind="bush";
    if(kind==="tree")out.push([y,tree(x,y-83*k*.5,k*.5)]);else out.push([y,mk(kind,x,y,kind==="deer"?k*.9:kind==="birch"?Math.min(k,1.1):k)])}});
   $("#life"+L).innerHTML=out.sort((a,b)=>a[0]-b[0]).map(a=>a[1]).join("")})
 }
